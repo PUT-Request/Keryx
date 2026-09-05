@@ -1,0 +1,34 @@
+# Styx task configuration — Keryx Go code review
+prompt: |
+  Review all Go files in this repository for common issues:
+  - cmd/keryx/main.go (entrypoint: STT → LLM → TTS → MCP → server wiring, findSTTBinary, findPython, signal handling)
+  - internal/config/config.go (YAML config loading)
+  - internal/server/server.go (HTTP static files + /ws WebSocket endpoint)
+  - internal/pipeline/pipeline.go (transcript → LLM → sentence-chunked TTS orchestration, goroutines)
+  - internal/llm/client.go (OpenAI-compatible streaming client + function tools)
+  - internal/mcp/manager.go, internal/mcp/client.go (MCP stdio servers)
+  - internal/stt/bridge.go (Go bridge ↔ Swift SpeechAnalyzer helper)
+  - internal/tts/bridge.go (Go bridge ↔ Python Kokoro worker)
+  - internal/audio/format.go (PCM format helpers)
+
+  Check for:
+  - Unhandled errors (e.g. ignored errors with `_`, unchecked exec/websocket/close errors, log.Fatalf in library code)
+  - Race conditions / concurrency bugs (goroutines in pipeline/server/mcp, double Close in signal handler + os.Exit skipping defers, shared state)
+  - Missing documentation on exported functions and types
+  - Resource leaks (websocket conns, child processes, unclosed bridges) and graceful-shutdown issues
+  - `go vet` / `gofmt` cleanliness
+
+  For each issue found, fix the code and make a git branch (one branch per fix,
+  e.g. styx/fix-<short-description>) and commit the fix there.
+  In your final message, show me the exact git command output (the full
+  `git checkout -b ...`, `git add/commit`, `git push` stdout/stderr) for every
+  branch you created, then summarize all changes.
+
+mode: read_write
+
+api_endpoint: ${STYX_API_ENDPOINT}
+api_key: ${STYX_API_KEY}
+model: Qwen/Qwen3.8-Flash
+max_context: 1000000
+
+max_working_time: 30m

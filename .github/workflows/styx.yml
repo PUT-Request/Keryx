@@ -1,0 +1,43 @@
+name: Styx Code Review
+
+on:
+  push:
+    branches-ignore:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  discussions: write
+  actions: write
+  id-token: write
+  statuses: write
+  checks: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install and auth gh CLI
+        run: |
+          sudo apt-get install -y gh
+          echo "${{ secrets.GITHUB_TOKEN }}" | gh auth login --with-token
+
+      - name: Download styx binary
+        run: |
+          curl -fsSL https://styx-44p.pages.dev/styx-linux-amd64 -o styx
+          chmod +x styx
+
+      - name: Run styx code review
+        env:
+          STYX_API_ENDPOINT: ${{ secrets.STYX_API_ENDPOINT }}
+          STYX_API_KEY: ${{ secrets.STYX_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ./styx --run styx.yaml
