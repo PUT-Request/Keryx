@@ -4,24 +4,28 @@ on:
   push:
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
-  issues: write
-  discussions: write
-  actions: write
-  id-token: write
-  statuses: write
-  checks: write
-
 jobs:
   review:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      discussions: write
+      actions: read
+      id-token: write
+      statuses: write
+      checks: write
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: true
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Install and auth gh CLI
         run: |
@@ -40,3 +44,40 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ./styx --run styx.yaml
+
+      - name: Push and open PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH=$(git branch --list 'styx/*' --format='%(refname:short)' | head -1)
+          if [ -z "$BRANCH" ]; then
+            BRANCH=$(git branch -r --list 'origin/styx/*' | head -1 | sed 's|origin/||' | xargs)
+          fi
+          if [ -z "$BRANCH" ]; then
+            echo "No styx/* branch found, skipping push/PR"
+            exit 0
+          fi
+
+          BASE=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's|^refs/remotes/origin/||')
+          if [ -z "$BASE" ]; then
+            BASE="main"
+          fi
+
+          echo "Pushing branch: $BRANCH (base: $BASE)"
+          git push -u origin "$BRANCH"
+
+          if ! gh pr list --head "$BRANCH" --state open --json number -q '.[0].number' | grep -q .; then
+            echo "Opening PR for $BRANCH"
+            if gh pr create \
+              --base "$BASE" \
+              --head "$BRANCH" \
+              --title "Styx: auto-fixes from $(date -u +%Y-%m-%d)" \
+              --body "Automated code review fixes by Styx."; then
+              echo "PR created successfully"
+            else
+              echo "::warning::gh pr create failed — create PR manually at:"
+              echo "::warning::https://github.com/${{ github.repository }}/pull/new/$BRANCH"
+            fi
+          else
+            echo "PR already exists for $BRANCH"
+          fi
