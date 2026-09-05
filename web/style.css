@@ -1,0 +1,65 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+}
+
+canvas {
+    display: block;
+}
+
+.label {
+    color: #555;
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    transition: color 0.3s ease;
+}
+
+.label.listening {
+    color: #3b82f6;
+}
+
+.label.thinking {
+    color: #a855f7;
+}
+
+.label.speaking {
+    color: #22c55e;
+}
+
+.label.error {
+    color: #ef4444;
+}
+
+.transcript {
+    color: #444;
+    font-size: 16px;
+    max-width: 400px;
+    text-align: center;
+    min-height: 24px;
+    transition: opacity 0.3s ease;
+}
+
+.transcript.active {
+    color: #888;
+}

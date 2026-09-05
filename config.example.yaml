@@ -1,0 +1,30 @@
+# Keryx config — copy to config.yaml and fill in your keys:
+#   cp config.example.yaml config.yaml
+#
+# config.yaml is gitignored so secrets never get committed.
+
+llm:
+  endpoint: "https://opencode.ai/zen/v1/chat/completions"
+  model: "your-model-name"
+  api_key: "sk-your-api-key-here"
+  context_window: 128000
+  max_tokens: 4000
+
+stt:
+  language: "en"
+
+tts:
+  voice: "af_heart"
+  speed: 1.0
+
+server:
+  port: 8080
+
+mcp:
+  - name: browser-mcp
+    command: npx
+    args: ["@browsermcp/mcp"]
+  # More examples (stdio transport, MCP spec 2025-06-18):
+  # - name: filesystem
+  #   command: npx
+  #   args: ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]

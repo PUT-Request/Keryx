@@ -1,0 +1,46 @@
+# Binaries / build output
+/keryx
+/bin/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+pip-wheel-metadata/
+
+# Downloaded TTS model weights (fetched via `make models`)
+models/*.onnx
+models/*.bin
+!models/.gitkeep
+
+# Swift / Xcode
+internal/stt/swift/.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+
+# Local secrets — copy config.example.yaml to config.yaml and fill in keys
+config.yaml
+.env
+*.local
+
+# Node (MCP servers run via npx)
+node_modules/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
