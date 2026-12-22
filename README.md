@@ -107,3 +107,7 @@ models/                    downloaded weights (gitignored, via `make models`)
 - **No transcript / mic silent** — grant mic permission to the browser and the terminal running `./keryx`; check the `[pipeline] transcript:` log lines.
 - **LLM 4xx/401** — verify `llm.endpoint`, `llm.model`, `llm.api_key` in `config.yaml`.
 - **MCP tool missing** — startup logs show `[mcp] <name>: N tools`; failing servers are skipped by design, check `command`/`args` resolve (e.g. `npx` on PATH).
+
+## License
+
+New license grants for original, owner-controlled material are under **MITNC Strict (Zenith Source-Available No-Claude License, v1.0)**. See [LICENSE](LICENSE). This is source-available, not open source. Prior grants and third-party licenses remain unaffected.
